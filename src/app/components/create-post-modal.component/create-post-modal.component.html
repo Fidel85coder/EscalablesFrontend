@@ -1,0 +1,44 @@
+<div class="overlay open" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Crear publicación</h2>
+
+    <form [formGroup]="postForm" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="postCommunity">Comunidad</label>
+        <select id="postCommunity" formControlName="comunidadId">
+          <option value="" disabled>Selecciona una comunidad</option>
+          @for (c of communityService.communities(); track c._id) {
+            <option [value]="c._id">r/{{ c.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="postTitle">Título</label>
+        <input id="postTitle" type="text" formControlName="titulo" placeholder="Un título interesante..." />
+        @if (postForm.get('titulo')?.invalid && postForm.get('titulo')?.touched) {
+          <small class="error-msg">El título es requerido.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="postContent">Contenido</label>
+        <textarea id="postContent" formControlName="contenido" placeholder="¿Qué quieres compartir?"></textarea>
+        @if (postForm.get('contenido')?.invalid && postForm.get('contenido')?.touched) {
+          <small class="error-msg">El contenido es requerido.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-msg">{{ errorMessage() }}</div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="close()" [disabled]="isLoading()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) { Publicando... } @else { Publicar }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

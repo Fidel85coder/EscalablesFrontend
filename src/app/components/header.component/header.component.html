@@ -1,0 +1,57 @@
+<header>
+  <div class="logo">
+    <div class="dot"></div>
+    <span class="full">UniReddit</span>
+  </div>
+
+  <div class="search-container" style="position: relative; flex: 1; max-width: 500px;">
+    <div class="search-box">
+      <span style="margin-right:8px;color:var(--text-muted)">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar comunidades..."
+        (input)="onSearch($event)"
+        (blur)="closeSearch()" />
+    </div>
+
+    @if (showResults()) {
+      <div class="search-results-dropdown">
+        @for (c of searchResults(); track c._id) {
+          <div class="search-result-item">
+            <div class="info">
+              <strong>r/{{ c.nombre }}</strong>
+              <small>{{ c.descripcion || 'Sin descripción' }}</small>
+            </div>
+            <button
+              class="btn btn-sm"
+              [class.btn-primary]="!isMember(c)"
+              [class.btn-outline]="isMember(c)"
+              (click)="toggleJoin(c._id, $event)">
+              {{ isMember(c) ? 'Unido' : '+ Unirse' }}
+            </button>
+          </div>
+        } @empty {
+          <div class="search-empty">
+            No se encontraron comunidades.
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="header-actions">
+    @if (!authService.isAuthenticated()) {
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" (click)="openLogin.emit()">Iniciar sesión</button>
+        <button class="btn btn-primary" (click)="openRegister.emit()">Registrarse</button>
+      </div>
+    } @else {
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-primary btn-sm" (click)="openCreatePost.emit()">+ Crear</button>
+        <div class="avatar" (click)="authService.logout()" [title]="'Cerrar sesión (' + authService.currentUser()?.username + ')'">
+          {{ authService.currentUser()?.username?.[0]?.toUpperCase() }}
+        </div>
+      </div>
+    }
+  </div>
+</header>

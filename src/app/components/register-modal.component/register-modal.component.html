@@ -1,0 +1,42 @@
+<div class="overlay open" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Crear cuenta</h2>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="regUser">Nombre de usuario</label>
+        <input id="regUser" type="text" formControlName="username" placeholder="tu_usuario" />
+        @if (registerForm.get('username')?.invalid && registerForm.get('username')?.touched) {
+          <small class="error-msg">Requerido (mínimo 3 caracteres).</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="regEmail">Correo electrónico</label>
+        <input id="regEmail" type="email" formControlName="email" placeholder="tu@email.com" />
+        @if (registerForm.get('email')?.invalid && registerForm.get('email')?.touched) {
+          <small class="error-msg">Ingresa un correo válido.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="regPass">Contraseña</label>
+        <input id="regPass" type="password" formControlName="password" placeholder="••••••••" />
+        @if (registerForm.get('password')?.invalid && registerForm.get('password')?.touched) {
+          <small class="error-msg">Mínimo 6 caracteres.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-msg">{{ errorMessage() }}</div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="close()" [disabled]="isLoading()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) { Registrando... } @else { Registrarse }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

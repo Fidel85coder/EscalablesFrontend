@@ -1,0 +1,34 @@
+<main>
+  <div class="feed-header">
+    <div>
+      <div class="feed-title">Inicio</div>
+      <div class="feed-subtitle">Todo lo publicado en UniReddit</div>
+    </div>
+
+    <div class="sort-tabs">
+      <button
+        class="sort-tab"
+        [class.active]="currentSort() === 'hot'"
+        (click)="setSort('hot')">🔥 Hot</button>
+      <button
+        class="sort-tab"
+        [class.active]="currentSort() === 'new'"
+        (click)="setSort('new')">🆕 New</button>
+      <button
+        class="sort-tab"
+        [class.active]="currentSort() === 'top'"
+        (click)="setSort('top')">⭐ Top</button>
+    </div>
+  </div>
+
+  <div id="feed">
+    @for (post of postService.posts(); track post._id) {
+      <app-post-item [post]="post"></app-post-item>
+    } @empty {
+      <div class="empty">
+        <span class="emoji">🔍</span>
+        No se encontraron publicaciones.
+      </div>
+    }
+  </div>
+</main>

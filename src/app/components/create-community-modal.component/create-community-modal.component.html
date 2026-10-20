@@ -1,0 +1,49 @@
+<div class="overlay open" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Crear comunidad</h2>
+
+    <form [formGroup]="communityForm" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="commName">Nombre</label>
+        <input
+          id="commName"
+          type="text"
+          formControlName="nombre"
+          placeholder="r/nombre"
+        />
+        @if (communityForm.get('nombre')?.invalid && communityForm.get('nombre')?.touched) {
+          <small class="error-msg">El nombre es requerido (mínimo 3 caracteres).</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="commDesc">Descripción</label>
+        <textarea
+          id="commDesc"
+          formControlName="descripcion"
+          placeholder="¿De qué trata esta comunidad?"
+        ></textarea>
+        @if (communityForm.get('descripcion')?.invalid && communityForm.get('descripcion')?.touched) {
+          <small class="error-msg">La descripción es requerida.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-msg">{{ errorMessage() }}</div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="close()" [disabled]="isLoading()">
+          Cancelar
+        </button>
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            Creando...
+          } @else {
+            Crear
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

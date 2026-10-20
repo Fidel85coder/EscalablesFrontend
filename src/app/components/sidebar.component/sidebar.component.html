@@ -1,0 +1,39 @@
+<aside class="left-sidebar">
+  <div class="card">
+    <div class="card-body">
+      <div class="nav-item active"><span class="emoji">🏠</span> Inicio</div>
+      <div class="nav-item"><span class="emoji">🔥</span> Popular</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <span>MIS COMUNIDADES</span>
+      @if (authService.isAuthenticated()) {
+        <button class="btn btn-sm btn-outline" (click)="openCreateModal()">+ Crear</button>
+      }
+    </div>
+    <div class="card-body">
+      @for (c of communityService.myCommunities(); track c._id) {
+        <div class="nav-item" style="display: flex; justify-content: space-between; align-items: center;">
+          <span>📌 r/{{ c.nombre }}</span>
+        </div>
+      } @empty {
+        <div style="padding: 10px; font-size: 13px; color: var(--text-muted)">
+          @if (authService.isAuthenticated()) {
+            Aún no te has unido a ninguna comunidad.
+          } @else {
+            Inicia sesión para ver tus comunidades.
+          }
+        </div>
+      }
+    </div>
+  </div>
+</aside>
+
+@if (showModal()) {
+  <app-create-community-modal
+    (closed)="closeCreateModal()"
+    (communityCreated)="onCommunityCreated()">
+  </app-create-community-modal>
+}

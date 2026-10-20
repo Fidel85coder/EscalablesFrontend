@@ -1,0 +1,40 @@
+<app-header
+  (openLogin)="openLogin()"
+  (openRegister)="openRegister()"
+  (openCreatePost)="openCreatePost()">
+</app-header>
+
+<div class="layout">
+  <app-sidebar></app-sidebar>
+  <app-feed></app-feed>
+
+  <aside class="right-sidebar">
+    <div class="card">
+      <div class="card-header">Acerca de UniReddit</div>
+      <div class="card-body" style="padding:14px;font-size:13px;color:var(--text-muted)">
+        Plataforma de discusión universitaria. Crea comunidades, publica, comenta y vota.
+      </div>
+    </div>
+  </aside>
+</div>
+
+@if (showLoginModal()) {
+  <app-login-modal
+    (closed)="closeLogin()"
+    (loginSuccess)="closeLogin()">
+  </app-login-modal>
+}
+
+@if (showRegisterModal()) {
+  <app-register-modal
+    (closed)="closeRegister()"
+    (registerSuccess)="closeRegister()">
+  </app-register-modal>
+}
+
+@if (showCreatePostModal()) {
+  <app-create-post-modal
+    (closed)="closeCreatePost()"
+    (postCreated)="onPostCreated()">
+  </app-create-post-modal>
+}

@@ -1,0 +1,61 @@
+<div class="comments-section open">
+  @if (authService.isAuthenticated()) {
+    <form [formGroup]="mainCommentForm" (ngSubmit)="submitMainComment()" class="comment-form">
+      <input type="text" formControlName="contenido" placeholder="Escribe un comentario..." />
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="mainCommentForm.invalid">Comentar</button>
+    </form>
+  } @else {
+    <div class="login-prompt">
+      Inicia sesión para poder comentar.
+    </div>
+  }
+
+  <div class="comments-container">
+    @for (c of rootComments; track c._id) {
+      <div class="comment">
+        <div class="comment-avatar">{{ getAuthorInitial(c) }}</div>
+        <div class="comment-body">
+          <div class="comment-head">
+            <b>{{ getAuthorName(c) }}</b> · {{ c.fechaCreacion | date:'shortTime' }}
+          </div>
+          <div class="comment-text">{{ c.contenido }}</div>
+
+          <div class="comment-actions">
+            @if (authService.isAuthenticated()) {
+              <button (click)="toggleReplyBox(c._id!)">Responder</button>
+            }
+            @if (canDelete(c)) {
+              <button (click)="deleteComment(c._id!)" class="btn-del">Eliminar</button>
+            }
+          </div>
+
+          @if (activeReplyId() === c._id) {
+            <form [formGroup]="replyForm" (ngSubmit)="submitReply(c._id!)" class="comment-form reply-box">
+              <input type="text" formControlName="contenido" [placeholder]="'Responder a ' + getAuthorName(c) + '...'" />
+              <button class="btn btn-primary btn-sm" type="submit" [disabled]="replyForm.invalid">Responder</button>
+            </form>
+          }
+
+          @for (reply of getReplies(c._id!); track reply._id) {
+            <div class="comment reply">
+              <div class="comment-avatar">{{ getAuthorInitial(reply) }}</div>
+              <div class="comment-body">
+                <div class="comment-head">
+                  <b>{{ getAuthorName(reply) }}</b> · {{ reply.fechaCreacion | date:'shortTime' }}
+                </div>
+                <div class="comment-text">{{ reply.contenido }}</div>
+                <div class="comment-actions">
+                  @if (canDelete(reply)) {
+                    <button (click)="deleteComment(reply._id!)" class="btn-del">Eliminar</button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    } @empty {
+      <div class="no-comments">Sé el primero en comentar.</div>
+    }
+  </div>
+</div>

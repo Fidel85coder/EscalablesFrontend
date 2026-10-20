@@ -1,0 +1,44 @@
+<div class="overlay open" (click)="close()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Iniciar sesión</h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="loginUser">Usuario o email</label>
+        <input
+          id="loginUser"
+          type="text"
+          formControlName="username"
+          placeholder="admin"
+        />
+        @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
+          <small class="error-msg">El usuario es requerido.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="loginPass">Contraseña</label>
+        <input
+          id="loginPass"
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+        />
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <small class="error-msg">La contraseña es requerida.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-msg">{{ errorMessage() }}</div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="close()" [disabled]="isLoading()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) { Entrando... } @else { Entrar }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

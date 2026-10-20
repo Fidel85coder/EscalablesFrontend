@@ -1,0 +1,44 @@
+<article class="post">
+  <div class="vote-col">
+    <button
+      class="vote-btn up"
+      [class.active]="post().userVote === 1"
+      (click)="vote(1)"
+      title="Upvote">▲</button>
+
+    <div class="score" [ngClass]="scoreClass()">{{ post().score || 0 }}</div>
+
+    <button
+      class="vote-btn down"
+      [class.active]="post().userVote === -1"
+      (click)="vote(-1)"
+      title="Downvote">▼</button>
+  </div>
+
+  <div class="post-main">
+    <div class="post-meta">
+      <span class="community">r/{{ getCommunityName() }}</span>
+      <span>·</span>
+      <span>publicado por <b>{{ getAuthorName() }}</b></span>
+      @if (authService.isAdmin()) {
+        <span class="badge admin">Admin</span>
+      }
+      <span>·</span>
+      <span>{{ post().fechaCreacion | date:'shortTime' }}</span>
+    </div>
+
+    <div class="post-title" (click)="toggleComments()">{{ post().titulo }}</div>
+    <div class="post-body">{{ post().contenido }}</div>
+
+    <div class="post-footer">
+      <button (click)="toggleComments()">💬 {{ post().commentCount || 0 }} comentarios</button>
+      @if (canDelete()) {
+        <button (click)="deletePost()" class="btn-delete">🗑 Eliminar</button>
+      }
+    </div>
+
+    @if (showComments()) {
+      <app-comment-list [postId]="post()._id!"></app-comment-list>
+    }
+  </div>
+</article>
