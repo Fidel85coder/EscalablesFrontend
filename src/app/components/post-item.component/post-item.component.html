@@ -32,6 +32,11 @@
 
     <div class="post-footer">
       <button (click)="toggleComments()">💬 {{ post().commentCount || 0 }} comentarios</button>
+
+      @if (canEdit()) {
+        <button (click)="editPost()" class="btn-edit">✏️ Editar</button>
+      }
+
       @if (canDelete()) {
         <button (click)="deletePost()" class="btn-delete">🗑 Eliminar</button>
       }
@@ -39,6 +44,13 @@
 
     @if (showComments()) {
       <app-comment-list [postId]="post()._id!"></app-comment-list>
+    }
+
+    @if (showEditModal()) {
+      <app-edit-post-modal
+        [post]="post()"
+        (closed)="closeEditModal()">
+      </app-edit-post-modal>
     }
   </div>
 </article>

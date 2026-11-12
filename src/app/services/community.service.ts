@@ -12,6 +12,7 @@ export class CommunityService {
   private authService= inject(AuthService);
   private apiUrl = 'http://localhost:3000/api/communities';
 
+  selectedCommunity = signal<Community | null>(null);
   communities = signal<Community[]>([]);
 
   getCommunityById(id: string): Observable<Community> {
@@ -57,5 +58,13 @@ export class CommunityService {
   searchCommunities(term: string): Observable<Community[]> {
     const url = `${this.apiUrl}?search=${encodeURIComponent(term)}`;
     return this.http.get<Community[]>(url);
+  }
+
+  selectCommunity(community: Community): void {
+    this.selectedCommunity.set(community);
+  }
+
+  clearSelectedCommunity(): void {
+    this.selectedCommunity.set(null);
   }
 }

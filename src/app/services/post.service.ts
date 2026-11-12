@@ -86,4 +86,13 @@ export class PostService {
       return scoreB - scoreA;
     });
   }
+  updatePost(id: string, data: { titulo: string; contenido: string }): Observable<Post> {
+    return this.http.put<Post>(`${this.apiUrl}/${id}`, data).pipe(
+      tap(updatedPost => {
+        this.posts.update(list =>
+          list.map(p => (p._id === id ? { ...p, ...updatedPost } : p))
+        );
+      })
+    );
+  }
 }

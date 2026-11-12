@@ -1,7 +1,13 @@
 <aside class="left-sidebar">
   <div class="card">
     <div class="card-body">
-      <div class="nav-item active"><span class="emoji">🏠</span> Inicio</div>
+      <div
+        class="nav-item"
+        [class.active]="!communityService.selectedCommunity()"
+        (click)="communityService.clearSelectedCommunity()"
+        style="cursor: pointer;">
+        <span class="emoji">🏠</span> Inicio
+      </div>
       <div class="nav-item"><span class="emoji">🔥</span> Popular</div>
     </div>
   </div>
@@ -15,7 +21,12 @@
     </div>
     <div class="card-body">
       @for (c of communityService.myCommunities(); track c._id) {
-        <div class="nav-item" style="display: flex; justify-content: space-between; align-items: center;">
+        <!-- Clic para seleccionar la comunidad y filtrar el Feed -->
+        <div
+          class="nav-item"
+          [class.active]="communityService.selectedCommunity()?._id === c._id"
+          (click)="communityService.selectCommunity(c)"
+          style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
           <span>📌 r/{{ c.nombre }}</span>
         </div>
       } @empty {

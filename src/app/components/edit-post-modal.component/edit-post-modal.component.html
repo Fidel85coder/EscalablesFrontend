@@ -1,0 +1,34 @@
+<div class="modal-overlay" (click)="closed.emit()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2>Editar Publicación</h2>
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label>Título</label>
+        <input
+          type="text"
+          [(ngModel)]="titulo"
+          name="titulo"
+          required
+          class="form-control" />
+      </div>
+
+      <div class="form-group">
+        <label>Contenido</label>
+        <textarea
+          [(ngModel)]="contenido"
+          name="contenido"
+          rows="5"
+          required
+          class="form-control"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" (click)="closed.emit()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          {{ loading() ? 'Guardando...' : 'Guardar Cambios' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

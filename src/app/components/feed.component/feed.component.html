@@ -1,8 +1,29 @@
 <main>
+  <!-- Banner superior cuando hay una comunidad seleccionada -->
+  @if (selectedCommunity()) {
+    <div class="card mb-3" style="padding: 16px; border-left: 4px solid var(--primary, #ff4500);">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="margin: 0; font-size: 1.4rem;">r/{{ selectedCommunity()?.nombre }}</h2>
+          <p style="margin: 4px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">
+            {{ selectedCommunity()?.descripcion || 'Sin descripción disponible' }}
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" (click)="communityService.clearSelectedCommunity()">
+          ✕ Ver todo
+        </button>
+      </div>
+    </div>
+  }
+
   <div class="feed-header">
     <div>
-      <div class="feed-title">Inicio</div>
-      <div class="feed-subtitle">Todo lo publicado en UniReddit</div>
+      <div class="feed-title">
+        {{ selectedCommunity() ? 'r/' + selectedCommunity()?.nombre : 'Inicio' }}
+      </div>
+      <div class="feed-subtitle">
+        {{ selectedCommunity() ? 'Publicaciones de la comunidad' : 'Todo lo publicado en UniReddit' }}
+      </div>
     </div>
 
     <div class="sort-tabs">
@@ -22,7 +43,7 @@
   </div>
 
   <div id="feed">
-    @for (post of postService.posts(); track post._id) {
+    @for (post of filteredPosts(); track post._id) {
       <app-post-item [post]="post"></app-post-item>
     } @empty {
       <div class="empty">
