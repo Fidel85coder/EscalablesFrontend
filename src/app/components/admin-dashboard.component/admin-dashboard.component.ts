@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { AuthService } from '../services/auth.service';
-import { AdminService, AdminRole } from '../services/admin.service';
+import { AuthService } from '../../services/auth.service';
+import { AdminService, AdminRole } from '../../services/admin.service';
 import { Observable } from 'rxjs';
 
 type AdminTab = 'users' | 'communities' | 'posts';

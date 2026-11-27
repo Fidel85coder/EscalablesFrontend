@@ -1,7 +1,8 @@
 <app-header
   (openLogin)="openLogin()"
   (openRegister)="openRegister()"
-  (openCreatePost)="openCreatePost()">
+  (openCreatePost)="openCreatePost()"
+  (searchChanged)="onSearch($event)">
 </app-header>
 
 <router-outlet></router-outlet>

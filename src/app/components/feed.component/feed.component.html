@@ -42,6 +42,15 @@
     </div>
   </div>
 
+  @if (postService.searchTerm().trim()) {
+    <div class="search-banner">
+      <span>Resultados para: "{{ postService.searchTerm() }}"</span>
+      <button type="button" class="btn btn-outline btn-sm" (click)="clearSearch()">
+        ✕ Limpiar búsqueda
+      </button>
+    </div>
+  }
+
   <div id="feed">
     @for (post of filteredPosts(); track post._id) {
       <app-post-item [post]="post"></app-post-item>

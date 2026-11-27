@@ -4,5 +4,5 @@ export interface Community {
   descripcion: string;
   fechaCreacion?: Date;
   creadorId?: string;
-  miembros?: string[];
+  miembros?: Array<string | { _id?: string }>;
 }

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { FeedComponent } from './feed.component/feed.component';
-import { SidebarComponent } from './sidebar.component/sidebar.component';
+import { FeedComponent } from '../feed.component/feed.component';
+import { SidebarComponent } from '../sidebar.component/sidebar.component';
 
 @Component({
   selector: 'app-home',

@@ -21,11 +21,13 @@ export class PostService {
   private apiUrl = 'http://localhost:3000/api/posts';
 
   posts = signal<Post[]>([]);
+  profilePosts = signal<Post[]>([]);
   currentSort = signal<PostSort>('hot');
   currentPage = signal(1);
   totalPages = signal(1);
   hasMore = signal(false);
   isLoading = signal(false);
+  searchTerm = signal('');
 
   getPosts(
     sort: PostSort = this.currentSort(),
@@ -39,6 +41,10 @@ export class PostService {
       .set('limit', 10);
     if (communityId) {
       params = params.set('comunidadId', communityId);
+    }
+    const search = this.searchTerm().trim();
+    if (search) {
+      params = params.set('search', search);
     }
 
     this.currentSort.set(sort);
@@ -67,6 +73,7 @@ export class PostService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
       tap(() => {
         this.posts.update(list => list.filter(p => p._id !== id));
+        this.profilePosts.update(list => list.filter(p => p._id !== id));
       })
     );
   }
@@ -82,6 +89,12 @@ export class PostService {
             return p;
           })
         );
+        this.profilePosts.update(list =>
+          list.map(p => p._id === postId
+            ? { ...p, score: res.score, userVote: res.userVote }
+            : p
+          )
+        );
       })
     );
   }
@@ -90,6 +103,9 @@ export class PostService {
     return this.http.put<Post>(`${this.apiUrl}/${id}`, data).pipe(
       tap(updatedPost => {
         this.posts.update(list =>
+          list.map(p => (p._id === id ? { ...p, ...updatedPost } : p))
+        );
+        this.profilePosts.update(list =>
           list.map(p => (p._id === id ? { ...p, ...updatedPost } : p))
         );
       })

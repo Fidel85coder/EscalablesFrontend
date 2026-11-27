@@ -9,8 +9,10 @@
       <span style="margin-right:8px;color:var(--text-muted)">🔍</span>
       <input
         type="text"
-        placeholder="Buscar comunidades..."
+        [value]="postService.searchTerm()"
+        placeholder="Buscar comunidades o posts..."
         (input)="onSearch($event)"
+        (keyup.enter)="submitSearch()"
         (blur)="closeSearch()" />
     </div>
 
@@ -51,9 +53,14 @@
           <a class="btn btn-outline btn-sm" routerLink="/admin">Panel Admin</a>
         }
         <button class="btn btn-primary btn-sm" (click)="openCreatePost.emit()">+ Crear</button>
-        <div class="avatar" (click)="authService.logout()" [title]="'Cerrar sesión (' + authService.currentUser()?.username + ')'">
-          {{ authService.currentUser()?.username?.[0]?.toUpperCase() }}
-        </div>
+        <a
+          class="user-profile"
+          routerLink="/profile"
+          [title]="'Ver perfil de ' + authService.currentUser()?.username">
+          <div class="avatar">{{ authService.currentUser()?.username?.[0]?.toUpperCase() }}</div>
+          <span>{{ authService.currentUser()?.username }}</span>
+        </a>
+        <button class="btn btn-outline btn-sm" type="button" (click)="authService.logout()">Salir</button>
       </div>
     }
   </div>

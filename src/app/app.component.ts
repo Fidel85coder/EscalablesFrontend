@@ -1,6 +1,6 @@
 import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { PostService } from './services/post.service';
 import { CommunityService } from './services/community.service';
 import {HeaderComponent} from './components/header.component/header.component';
@@ -25,6 +25,7 @@ import {CreatePostModalComponent} from './components/create-post-modal.component
 export class AppComponent {
   private postService = inject(PostService);
   private communityService = inject(CommunityService);
+  private router = inject(Router);
 
   showLoginModal = signal<boolean>(false);
   showRegisterModal = signal<boolean>(false);
@@ -61,7 +62,10 @@ export class AppComponent {
   }
 
   onSearch(term: string): void {
-    const activeCommunity = this.communityService.selectedCommunity();
-    this.postService.getPosts('hot', activeCommunity?._id, 1, false).subscribe();
+    this.postService.searchTerm.set(term);
+    const currentPath = this.router.url.split('?')[0];
+    if (currentPath !== '/') {
+      this.router.navigate(['/']);
+    }
   }
 }

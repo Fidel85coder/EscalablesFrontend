@@ -101,6 +101,12 @@ export class CommentService {
             return p;
           })
         );
+        this.postService.profilePosts.update(posts =>
+          posts.map(post => post._id === commentData.postId
+            ? { ...post, commentCount: (post.commentCount || 0) + 1 }
+            : post
+          )
+        );
       })
     );
   }
@@ -150,6 +156,12 @@ export class CommentService {
           });
         }
         this.postService.posts.update(posts =>
+          posts.map(post => post._id === postId
+            ? { ...post, commentCount: Math.max(0, (post.commentCount || 0) - response.deletedCount) }
+            : post
+          )
+        );
+        this.postService.profilePosts.update(posts =>
           posts.map(post => post._id === postId
             ? { ...post, commentCount: Math.max(0, (post.commentCount || 0) - response.deletedCount) }
             : post

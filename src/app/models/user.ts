@@ -3,5 +3,5 @@ export interface User {
   username: string;
   email: string;
   rol: 'usuario' | 'administrador';
-  fechaRegistro?: Date;
+  fechaRegistro?: string | Date;
 }

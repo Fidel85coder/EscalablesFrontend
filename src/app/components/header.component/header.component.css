@@ -78,6 +78,20 @@ header {
   cursor: pointer;
 }
 
+.user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text, #1a1a1b);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.user-profile:hover {
+  color: var(--primary, #ff4500);
+}
+
 .search-results-dropdown {
   position: absolute;
   top: 100%;
@@ -125,4 +139,17 @@ header {
   text-align: center;
   color: var(--text-muted, #888);
   font-size: 13px;
+}
+
+.header-actions a.btn {
+  text-decoration: none;
+  color: var(--text, #1a1a1b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-actions a.btn:hover {
+  color: var(--primary, #ff4500);
+  border-color: var(--primary, #ff4500);
 }

@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { PostService, PostSort } from '../../services/post.service';
 import { PostItemComponent } from '../post-item.component/post-item.component';
 import { AuthService } from '../../services/auth.service';
@@ -25,9 +26,20 @@ export class FeedComponent {
     effect(onCleanup => {
       const sort = this.currentSort();
       const communityId = this.selectedCommunity()?._id;
-      const subscription = this.postService.getPosts(sort, communityId, 1, false).subscribe();
-      onCleanup(() => subscription.unsubscribe());
+      const searchTerm = this.postService.searchTerm();
+      let subscription: Subscription | undefined;
+      const timer = setTimeout(() => {
+        subscription = this.postService.getPosts(sort, communityId, 1, false).subscribe();
+      }, searchTerm.trim() ? 300 : 0);
+      onCleanup(() => {
+        clearTimeout(timer);
+        subscription?.unsubscribe();
+      });
     });
+  }
+
+  clearSearch(): void {
+    this.postService.searchTerm.set('');
   }
 
   setSort(sort: PostSort): void {

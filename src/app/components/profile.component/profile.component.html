@@ -1,0 +1,61 @@
+<main class="profile-page">
+  @if (isLoading()) {
+    <div class="card profile-status">Cargando perfil...</div>
+  } @else if (user) {
+    <section class="card profile-card">
+      <div class="profile-heading">
+        <div class="profile-avatar">{{ userInitial }}</div>
+        <div>
+          <h1>{{ user.username }}</h1>
+          <span class="badge" [class.admin]="user.rol === 'administrador'">
+            {{ user.rol === 'administrador' ? 'Administrador' : 'Usuario' }}
+          </span>
+        </div>
+      </div>
+      <p class="profile-email">{{ user.email }}</p>
+      @if (user.fechaRegistro) {
+        <p class="profile-date">Miembro desde {{ user.fechaRegistro | date:'longDate' }}</p>
+      }
+
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+        <label>
+          Nombre de usuario
+          <input type="text" formControlName="username" autocomplete="username" />
+        </label>
+        <label>
+          Correo electrónico
+          <input type="email" formControlName="email" autocomplete="email" />
+        </label>
+        <label>
+          Nueva contraseña <span>(opcional)</span>
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="Dejar en blanco para mantenerla" />
+        </label>
+        @if (profileForm.controls.password.invalid && profileForm.controls.password.dirty) {
+          <div class="form-message error">La contraseña debe tener al menos 8 caracteres.</div>
+        }
+        @if (errorMessage()) {
+          <div class="form-message error">{{ errorMessage() }}</div>
+        }
+        @if (successMessage()) {
+          <div class="form-message success">{{ successMessage() }}</div>
+        }
+        <button class="btn btn-primary" type="submit" [disabled]="profileForm.invalid || isSaving()">
+          {{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="profile-posts">
+      <h2>Publicaciones realizadas por ti</h2>
+      @for (post of postService.profilePosts(); track post._id) {
+        <app-post-item [post]="post"></app-post-item>
+      } @empty {
+        <div class="card profile-status">Todavía no has publicado nada.</div>
+      }
+    </section>
+  }
+</main>
