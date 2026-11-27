@@ -26,6 +26,7 @@ header {
   font-size: 20px;
   cursor: pointer;
   color: var(--primary, #ff4500);
+  text-decoration: none;
   white-space: nowrap;
 }
 

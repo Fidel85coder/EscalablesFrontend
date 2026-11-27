@@ -1,0 +1,98 @@
+<main class="admin-page">
+  <section class="admin-heading">
+    <div>
+      <p class="eyebrow">UNIREDDIT</p>
+      <h1>Panel de Administración</h1>
+      <p class="subtitle">Gestiona usuarios, comunidades y publicaciones.</p>
+    </div>
+  </section>
+
+  <nav class="admin-tabs" aria-label="Secciones de administración">
+    <button type="button" [class.active]="activeTab() === 'users'" (click)="loadTab('users')">Usuarios</button>
+    <button type="button" [class.active]="activeTab() === 'communities'" (click)="loadTab('communities')">Comunidades</button>
+    <button type="button" [class.active]="activeTab() === 'posts'" (click)="loadTab('posts')">Publicaciones</button>
+  </nav>
+
+  @if (errorMessage()) {
+    <div class="admin-alert" role="alert">{{ errorMessage() }}</div>
+  }
+  @if (loading()) {
+    <div class="admin-state" role="status">Cargando...</div>
+  } @else {
+    <section class="admin-card">
+      @if (activeTab() === 'users') {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              @for (user of adminService.users(); track user._id) {
+                <tr>
+                  <td>{{ user.username }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><span class="role-badge">{{ user.rol }}</span></td>
+                  <td>{{ user.fechaRegistro ? (user.fechaRegistro | date:'mediumDate') : '—' }}</td>
+                  <td class="actions">
+                    <button class="btn btn-outline btn-sm" [disabled]="isCurrentUser(user._id)"
+                      (click)="toggleRole(user._id, user.rol)">
+                      Hacer {{ user.rol === 'administrador' ? 'usuario' : 'administrador' }}
+                    </button>
+                    <button class="btn btn-danger btn-sm" [disabled]="isCurrentUser(user._id)"
+                      (click)="removeUser(user._id, user.username)">Eliminar</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td class="empty" colspan="5">No hay usuarios registrados.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (activeTab() === 'communities') {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Comunidad</th><th>Creador</th><th>Miembros</th><th>Creación</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              @for (community of adminService.communities(); track community._id) {
+                <tr>
+                  <td><strong>r/{{ community.nombre }}</strong></td>
+                  <td>{{ getCreatorName(community.creadorId) }}</td>
+                  <td>{{ community.miembros.length }}</td>
+                  <td>{{ community.fechaCreacion ? (community.fechaCreacion | date:'mediumDate') : '—' }}</td>
+                  <td><button class="btn btn-danger btn-sm"
+                    (click)="removeCommunity(community._id, community.nombre)">Eliminar</button></td>
+                </tr>
+              } @empty {
+                <tr><td class="empty" colspan="5">No hay comunidades.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Título</th><th>Comunidad</th><th>Autor</th><th>Fecha</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
+              @for (post of adminService.posts(); track post._id) {
+                <tr>
+                  <td class="post-title">{{ post.titulo }}</td>
+                  <td>{{ getCommunityName(post.comunidadId) }}</td>
+                  <td>{{ getAuthorName(post.usuarioId) }}</td>
+                  <td>{{ post.fechaCreacion ? (post.fechaCreacion | date:'mediumDate') : '—' }}</td>
+                  <td><button class="btn btn-danger btn-sm"
+                    (click)="removePost(post._id, post.titulo)">Eliminar</button></td>
+                </tr>
+              } @empty {
+                <tr><td class="empty" colspan="5">No hay publicaciones.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

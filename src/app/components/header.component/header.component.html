@@ -1,8 +1,8 @@
 <header>
-  <div class="logo">
+  <a class="logo" routerLink="/">
     <div class="dot"></div>
     <span class="full">UniReddit</span>
-  </div>
+  </a>
 
   <div class="search-container" style="position: relative; flex: 1; max-width: 500px;">
     <div class="search-box">
@@ -47,6 +47,9 @@
       </div>
     } @else {
       <div style="display:flex;align-items:center;gap:10px">
+        @if (authService.currentUser()?.rol === 'administrador') {
+          <a class="btn btn-outline btn-sm" routerLink="/admin">Panel Admin</a>
+        }
         <button class="btn btn-primary btn-sm" (click)="openCreatePost.emit()">+ Crear</button>
         <div class="avatar" (click)="authService.logout()" [title]="'Cerrar sesión (' + authService.currentUser()?.username + ')'">
           {{ authService.currentUser()?.username?.[0]?.toUpperCase() }}

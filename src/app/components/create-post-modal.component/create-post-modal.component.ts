@@ -21,7 +21,7 @@ export class CreatePostModalComponent implements OnInit {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string>('');
 
-  postForm = this.fb.group({
+  postForm = this.fb.nonNullable.group({
     comunidadId: ['', Validators.required],
     titulo: ['', [Validators.required, Validators.maxLength(150)]],
     contenido: ['', Validators.required]
@@ -46,7 +46,7 @@ export class CreatePostModalComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.postService.createPost(this.postForm.value as any).subscribe({
+    this.postService.createPost(this.postForm.getRawValue()).subscribe({
       next: () => {
         this.isLoading.set(false);
         this.postCreated.emit();

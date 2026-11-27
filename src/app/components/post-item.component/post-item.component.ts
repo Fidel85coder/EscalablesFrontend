@@ -11,7 +11,7 @@ import { EditPostModalComponent } from '../edit-post-modal.component/edit-post-m
   standalone: true,
   imports: [CommonModule, CommentListComponent, EditPostModalComponent],
   templateUrl: './post-item.component.html',
-  styleUrls: ['./post-item.component.css']
+  styleUrls: ['./post-item.component.css'],
 })
 export class PostItemComponent {
   post = input.required<Post>();
@@ -32,23 +32,25 @@ export class PostItemComponent {
   canDelete = computed(() => {
     const user = this.authService.currentUser();
     if (!user) return false;
-    const authorId = typeof this.post().usuarioId === 'object'
-      ? (this.post().usuarioId as any)._id
-      : this.post().usuarioId;
-    return String(user._id) === String(authorId) || user.rol === 'administrador';
+
+    const author = this.post().usuarioId;
+    const authorId = author && typeof author === 'object' ? author._id : author;
+
+    return String(authorId) === String(user._id) || user.rol === 'administrador';
   });
 
   canEdit = computed(() => {
     const user = this.authService.currentUser();
     if (!user) return false;
-    const authorId = typeof this.post().usuarioId === 'object'
-      ? (this.post().usuarioId as any)._id
-      : this.post().usuarioId;
-    return String(user._id) === String(authorId);
+
+    const author = this.post().usuarioId;
+    const authorId = author && typeof author === 'object' ? author._id : author;
+
+    return String(authorId) === String(user._id);
   });
 
   toggleComments(): void {
-    this.showComments.update(v => !v);
+    this.showComments.update((v) => !v);
   }
 
   vote(tipo: number): void {
@@ -56,14 +58,16 @@ export class PostItemComponent {
       alert('Inicia sesión para poder votar.');
       return;
     }
-    if (this.post()._id) {
-      this.postService.vote(this.post()._id!, tipo).subscribe();
+    const postId = this.post()._id;
+    if (postId) {
+      this.postService.vote(postId, tipo).subscribe();
     }
   }
 
   deletePost(): void {
-    if (confirm('¿Eliminar esta publicación?') && this.post()._id) {
-      this.postService.deletePost(this.post()._id!).subscribe();
+    const postId = this.post()._id;
+    if (confirm('¿Eliminar esta publicación?') && postId) {
+      this.postService.deletePost(postId).subscribe();
     }
   }
 
@@ -76,14 +80,12 @@ export class PostItemComponent {
   }
 
   getAuthorName(): string {
-    return typeof this.post().usuarioId === 'object'
-      ? (this.post().usuarioId as any).username
-      : 'Usuario';
+    const author = this.post().usuarioId;
+    return author && typeof author === 'object' ? author.username : 'Usuario';
   }
 
   getCommunityName(): string {
-    return typeof this.post().comunidadId === 'object'
-      ? (this.post().comunidadId as any).nombre
-      : this.post().comunidadId;
+    const comm = this.post().comunidadId;
+    return comm && typeof comm === 'object' ? comm.nombre : String(comm || 'Comunidad');
   }
 }

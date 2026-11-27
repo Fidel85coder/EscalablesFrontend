@@ -1,9 +1,8 @@
 import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterOutlet } from '@angular/router';
 import { PostService } from './services/post.service';
 import {HeaderComponent} from './components/header.component/header.component';
-import {SidebarComponent} from './components/sidebar.component/sidebar.component';
-import {FeedComponent} from './components/feed.component/feed.component';
 import {LoginModalComponent} from './components/login-modal.component/login-modal.component';
 import {RegisterModalComponent} from './components/register-modal.component/register-modal.component';
 import {CreatePostModalComponent} from './components/create-post-modal.component/create-post-modal.component';
@@ -13,9 +12,8 @@ import {CreatePostModalComponent} from './components/create-post-modal.component
   standalone: true,
   imports: [
     CommonModule,
+    RouterOutlet,
     HeaderComponent,
-    SidebarComponent,
-    FeedComponent,
     LoginModalComponent,
     RegisterModalComponent,
     CreatePostModalComponent

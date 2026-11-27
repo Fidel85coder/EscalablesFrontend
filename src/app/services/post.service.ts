@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { Post } from '../models/post';
+import { CreatePostInput, Post } from '../models/post';
 
 @Injectable({
   providedIn: 'root'
@@ -26,7 +26,7 @@ export class PostService {
     );
   }
 
-  createPost(post: Partial<Post>): Observable<Post> {
+  createPost(post: CreatePostInput): Observable<Post> {
     return this.http.post<Post>(this.apiUrl, post).pipe(
       tap(newPost => {
         this.posts.update(list => [newPost, ...list]);

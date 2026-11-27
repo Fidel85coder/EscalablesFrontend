@@ -41,7 +41,8 @@ export class FeedComponent implements OnInit {
     if (!activeComm) return allPosts;
 
     return allPosts.filter(p => {
-      const commId = typeof p.comunidadId === 'object' ? (p.comunidadId as any)._id : p.comunidadId;
+      const commId =
+        p.comunidadId && typeof p.comunidadId === 'object' ? p.comunidadId._id : p.comunidadId;
       return String(commId) === String(activeComm._id);
     });
   });
@@ -50,7 +51,8 @@ export class FeedComponent implements OnInit {
     const user = this.authService.currentUser();
     if (!user) return false;
 
-    const authorId = typeof post.usuarioId === 'object' ? (post.usuarioId as any)._id : post.usuarioId;
+    const authorId =
+      post.usuarioId && typeof post.usuarioId === 'object' ? post.usuarioId._id : post.usuarioId;
     const isAuthor = String(authorId) === String(user._id);
     const isAdmin = user.rol === 'administrador';
 
