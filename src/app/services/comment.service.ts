@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Comment } from '../models/comment';
-import {PostService} from './post.service';
+import { PostService } from './post.service';
 
 @Injectable({
   providedIn: 'root'
@@ -22,9 +22,17 @@ export class CommentService {
     );
   }
 
-  createComment(commentData: { contenido: string; postId: string; comentarioPadreId?: string }): Observable<Comment> {
+  createComment(commentData: {
+    contenido: string;
+    postId: string;
+    comentarioPadreId?: string;
+  }): Observable<Comment> {
     return this.http.post<Comment>(this.apiUrl, commentData).pipe(
-      tap(() => {
+      tap(comment => {
+        this.commentsByPost.update(map => ({
+          ...map,
+          [commentData.postId]: [...(map[commentData.postId] || []), comment]
+        }));
         this.postService.posts.update(posts =>
           posts.map(p => {
             if (p._id === commentData.postId) {
@@ -37,10 +45,37 @@ export class CommentService {
     );
   }
 
-  deleteComment(id: string, postId: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
-      tap(() => {
-        this.getCommentsByPost(postId).subscribe();
+  deleteComment(id: string, postId: string): Observable<{ message: string; deletedCount: number }> {
+    return this.http.delete<{ message: string; deletedCount: number }>(`${this.apiUrl}/${id}`).pipe(
+      tap(response => {
+        const comments = this.commentsByPost()[postId] || [];
+        const removedIds = new Set([id]);
+        let foundDescendant = true;
+
+        while (foundDescendant) {
+          foundDescendant = false;
+          for (const comment of comments) {
+            if (
+              comment.comentarioPadreId &&
+              removedIds.has(comment.comentarioPadreId) &&
+              !removedIds.has(comment._id)
+            ) {
+              removedIds.add(comment._id);
+              foundDescendant = true;
+            }
+          }
+        }
+
+        this.commentsByPost.update(map => ({
+          ...map,
+          [postId]: (map[postId] || []).filter(comment => !removedIds.has(comment._id))
+        }));
+        this.postService.posts.update(posts =>
+          posts.map(post => post._id === postId
+            ? { ...post, commentCount: Math.max(0, (post.commentCount || 0) - response.deletedCount) }
+            : post
+          )
+        );
       })
     );
   }

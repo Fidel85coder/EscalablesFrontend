@@ -1,14 +1,15 @@
-import { Component, input, inject, signal, OnInit } from '@angular/core';
+import { Component, OnInit, computed, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { CommentService } from '../../services/comment.service';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { Comment } from '../../models/comment';
+import { CommentService } from '../../services/comment.service';
+import { CommentNode } from '../../models/comment';
+import { CommentItemComponent } from '../comment-item.component/comment-item.component';
 
 @Component({
   selector: 'app-comment-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CommentItemComponent],
   templateUrl: './comment-list.component.html',
   styleUrls: ['./comment-list.component.css']
 })
@@ -19,89 +20,54 @@ export class CommentListComponent implements OnInit {
   protected commentService = inject(CommentService);
   protected authService = inject(AuthService);
 
-  activeReplyId = signal<string | null>(null);
-
-  mainCommentForm = this.fb.group({
+  mainCommentForm = this.fb.nonNullable.group({
     contenido: ['', Validators.required]
   });
 
-  replyForm = this.fb.group({
-    contenido: ['', Validators.required]
+  commentsTree = computed<CommentNode[]>(() => {
+    const comments = this.commentService.commentsByPost()[this.postId()] || [];
+    const nodes = new Map<string, CommentNode>();
+
+    for (const comment of comments) {
+      nodes.set(comment._id, { ...comment, replies: [] });
+    }
+
+    const roots: CommentNode[] = [];
+    for (const comment of comments) {
+      const node = nodes.get(comment._id);
+      if (!node) continue;
+
+      const parentId = comment.comentarioPadreId;
+      const parent = parentId ? nodes.get(parentId) : undefined;
+      if (parent) {
+        parent.replies.push(node);
+      } else {
+        roots.push(node);
+      }
+    }
+
+    return roots;
   });
 
   ngOnInit(): void {
     this.commentService.getCommentsByPost(this.postId()).subscribe();
   }
 
-  get comments(): Comment[] {
-    return this.commentService.commentsByPost()[this.postId()] || [];
-  }
-
-  get rootComments(): Comment[] {
-    return this.comments.filter(c => !c.comentarioPadreId);
-  }
-
-  getReplies(parentId: string): Comment[] {
-    return this.comments.filter(c => c.comentarioPadreId === parentId);
-  }
-
   submitMainComment(): void {
-    if (this.mainCommentForm.invalid) return;
+    const contenido = this.mainCommentForm.controls.contenido.value.trim();
+    if (!contenido || this.mainCommentForm.invalid) return;
 
     this.commentService.createComment({
       postId: this.postId(),
-      contenido: this.mainCommentForm.value.contenido!
+      contenido
     }).subscribe({
       next: () => this.mainCommentForm.reset()
     });
   }
 
-  submitReply(parentId: string): void {
-    if (this.replyForm.invalid) return;
-
-    this.commentService.createComment({
-      postId: this.postId(),
-      comentarioPadreId: parentId,
-      contenido: this.replyForm.value.contenido!
-    }).subscribe({
-      next: () => {
-        this.replyForm.reset();
-        this.activeReplyId.set(null);
-      }
-    });
-  }
-
-  toggleReplyBox(commentId: string): void {
-    if (this.activeReplyId() === commentId) {
-      this.activeReplyId.set(null);
-    } else {
-      this.activeReplyId.set(commentId);
-      this.replyForm.reset();
-    }
-  }
-
-  canDelete(comment: Comment): boolean {
-    const user = this.authService.currentUser();
-    if (!user) return false;
-    const authorId = typeof comment.usuarioId === 'object'
-      ? (comment.usuarioId as any)._id
-      : comment.usuarioId;
-    return user._id === authorId || user.rol === 'administrador';
-  }
-
   deleteComment(id: string): void {
-    if (confirm('¿Eliminar este comentario?')) {
+    if (confirm('¿Eliminar este comentario y sus respuestas?')) {
       this.commentService.deleteComment(id, this.postId()).subscribe();
     }
-  }
-
-  getAuthorName(comment: Comment): string {
-    return typeof comment.usuarioId === 'object'
-      ? (comment.usuarioId as any).username
-      : 'Usuario';
-  }
-
-  getAuthorInitial(comment: Comment): string {
-    return this.getAuthorName(comment)[0]?.toUpperCase() || '?';
   }
 }

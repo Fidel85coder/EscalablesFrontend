@@ -1,11 +1,12 @@
-import {User} from './user';
-
 export interface Comment {
-  _id?: string;
+  _id: string;
   contenido: string;
-  fechaCreacion?: Date;
-  usuarioId: string | User;
+  fechaCreacion: string;
+  usuarioId: { _id: string; username: string; rol?: string } | string | null;
   postId: string;
   comentarioPadreId?: string | null;
-  respuestas?: Comment[];
+}
+
+export interface CommentNode extends Comment {
+  replies: CommentNode[];
 }

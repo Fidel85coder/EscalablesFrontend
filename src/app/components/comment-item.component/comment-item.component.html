@@ -1,0 +1,40 @@
+<div class="comment">
+  <div class="comment-avatar">{{ getAuthorInitial() }}</div>
+  <div class="comment-body">
+    <div class="comment-head">
+      <b>{{ getAuthorName() }}</b> · {{ comment().fechaCreacion | date:'shortTime' }}
+    </div>
+    <div class="comment-text">{{ comment().contenido }}</div>
+
+    <div class="comment-actions">
+      @if (authService.isAuthenticated()) {
+        <button type="button" (click)="toggleReplyForm()">Responder</button>
+      }
+      @if (canDelete()) {
+        <button type="button" (click)="requestDelete()" class="btn-del">Eliminar</button>
+      }
+    </div>
+
+    @if (replyFormVisible()) {
+      <form [formGroup]="replyForm" (ngSubmit)="submitReply()" class="comment-form reply-box">
+        <input
+          type="text"
+          formControlName="contenido"
+          [placeholder]="'Responder a @' + getAuthorName() + '...'" />
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="replyForm.invalid">Responder</button>
+      </form>
+    }
+
+    @if (comment().replies.length > 0) {
+      <div class="comment-replies">
+        @for (reply of comment().replies; track reply._id) {
+          <app-comment-item
+            [comment]="reply"
+            [postId]="postId()"
+            (deleteRequested)="deleteRequested.emit($event)">
+          </app-comment-item>
+        }
+      </div>
+    }
+  </div>
+</div>
