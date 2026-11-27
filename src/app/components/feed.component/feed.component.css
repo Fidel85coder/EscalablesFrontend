@@ -50,3 +50,9 @@
   display: block;
   margin-bottom: 10px;
 }
+
+.feed-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0;
+}

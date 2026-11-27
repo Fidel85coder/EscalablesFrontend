@@ -51,5 +51,17 @@
         No se encontraron publicaciones.
       </div>
     }
+
+    @if (postService.hasMore()) {
+      <div class="feed-pagination">
+        <button
+          class="btn btn-outline"
+          type="button"
+          [disabled]="postService.isLoading()"
+          (click)="loadMore()">
+          {{ postService.isLoading() ? 'Cargando...' : 'Cargar más publicaciones' }}
+        </button>
+      </div>
+    }
   </div>
 </main>

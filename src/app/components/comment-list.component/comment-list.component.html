@@ -21,4 +21,16 @@
       <div class="no-comments">Sé el primero en comentar.</div>
     }
   </div>
+
+  @if (pagination()?.hasMore) {
+    <div class="comments-pagination">
+      <button
+        class="btn btn-outline btn-sm"
+        type="button"
+        [disabled]="pagination()?.isLoading"
+        (click)="loadMore()">
+        {{ pagination()?.isLoading ? 'Cargando...' : 'Cargar más comentarios' }}
+      </button>
+    </div>
+  }
 </div>

@@ -24,7 +24,7 @@
         <span class="badge admin">Admin</span>
       }
       <span>·</span>
-      <span>{{ post().fechaCreacion | date:'shortTime' }}</span>
+      <span>{{ post().fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</span>
     </div>
 
     <div class="post-title" (click)="toggleComments()">{{ post().titulo }}</div>

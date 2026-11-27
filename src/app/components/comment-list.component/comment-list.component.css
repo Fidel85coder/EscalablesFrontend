@@ -8,6 +8,12 @@
   margin-top: 12px;
 }
 
+.comments-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
 .comment-form {
   display: flex;
   gap: 8px;

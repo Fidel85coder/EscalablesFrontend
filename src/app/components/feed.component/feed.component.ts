@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PostService } from '../../services/post.service';
+import { PostService, PostSort } from '../../services/post.service';
 import { PostItemComponent } from '../post-item.component/post-item.component';
 import { AuthService } from '../../services/auth.service';
 import { CommunityService } from '../../services/community.service';
@@ -13,39 +13,38 @@ import { Post } from '../../models/post';
   templateUrl: './feed.component.html',
   styleUrls: ['./feed.component.css']
 })
-export class FeedComponent implements OnInit {
+export class FeedComponent {
   protected postService = inject(PostService);
   protected authService = inject(AuthService);
   protected communityService = inject(CommunityService);
 
-  currentSort = signal<string>('hot');
+  currentSort = this.postService.currentSort;
   selectedCommunity = this.communityService.selectedCommunity;
 
-  ngOnInit(): void {
-    this.loadPosts();
-  }
-
-  setSort(sort: string): void {
-    this.currentSort.set(sort);
-    this.loadPosts();
-  }
-
-  loadPosts(): void {
-    this.postService.getPosts(this.currentSort()).subscribe();
-  }
-
-  filteredPosts = computed(() => {
-    const activeComm = this.selectedCommunity();
-    const allPosts = this.postService.posts();
-
-    if (!activeComm) return allPosts;
-
-    return allPosts.filter(p => {
-      const commId =
-        p.comunidadId && typeof p.comunidadId === 'object' ? p.comunidadId._id : p.comunidadId;
-      return String(commId) === String(activeComm._id);
+  constructor() {
+    effect(onCleanup => {
+      const sort = this.currentSort();
+      const communityId = this.selectedCommunity()?._id;
+      const subscription = this.postService.getPosts(sort, communityId, 1, false).subscribe();
+      onCleanup(() => subscription.unsubscribe());
     });
-  });
+  }
+
+  setSort(sort: PostSort): void {
+    this.currentSort.set(sort);
+  }
+
+  loadMore(): void {
+    const activeCommunity = this.selectedCommunity();
+    this.postService.getPosts(
+      this.currentSort(),
+      activeCommunity?._id,
+      this.postService.currentPage() + 1,
+      true
+    ).subscribe();
+  }
+
+  filteredPosts = computed(() => this.postService.posts());
 
   canManage(post: Post): boolean {
     const user = this.authService.currentUser();
@@ -63,9 +62,5 @@ export class FeedComponent implements OnInit {
     if (confirm('¿Estás seguro de que deseas eliminar esta publicación?')) {
       this.postService.deletePost(postId).subscribe();
     }
-  }
-
-  openEditModal(post: Post): void {
-
   }
 }

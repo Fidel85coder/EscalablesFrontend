@@ -1,7 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, finalize, tap } from 'rxjs';
 import { CreatePostInput, Post } from '../models/post';
+
+export type PostSort = 'hot' | 'new' | 'top';
+
+export interface PostPage {
+  posts: Post[];
+  total: number;
+  page: number;
+  totalPages: number;
+  hasMore: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -11,18 +21,37 @@ export class PostService {
   private apiUrl = 'http://localhost:3000/api/posts';
 
   posts = signal<Post[]>([]);
+  currentSort = signal<PostSort>('hot');
+  currentPage = signal(1);
+  totalPages = signal(1);
+  hasMore = signal(false);
+  isLoading = signal(false);
 
-  getPosts(sort: string = 'hot', communityId?: string): Observable<Post[]> {
-    let params = new HttpParams().set('sort', sort);
+  getPosts(
+    sort: PostSort = this.currentSort(),
+    communityId?: string,
+    page = 1,
+    append = false
+  ): Observable<PostPage> {
+    let params = new HttpParams()
+      .set('sort', sort)
+      .set('page', page)
+      .set('limit', 10);
     if (communityId) {
-      params = params.set('communityId', communityId);
+      params = params.set('comunidadId', communityId);
     }
 
-    return this.http.get<Post[]>(this.apiUrl, { params }).pipe(
-      tap(data => {
-        const sortedPosts = this.sortPosts(data, sort);
-        this.posts.set(sortedPosts);
-      })
+    this.currentSort.set(sort);
+    this.isLoading.set(true);
+
+    return this.http.get<PostPage>(this.apiUrl, { params }).pipe(
+      tap(result => {
+        this.posts.update(posts => append ? [...posts, ...result.posts] : result.posts);
+        this.currentPage.set(result.page);
+        this.totalPages.set(result.totalPages);
+        this.hasMore.set(result.hasMore);
+      }),
+      finalize(() => this.isLoading.set(false))
     );
   }
 
@@ -57,35 +86,6 @@ export class PostService {
     );
   }
 
-  private sortPosts(list: Post[], sort: string): Post[] {
-    const postsCopy = [...list];
-
-    if (sort === 'new') {
-      return postsCopy.sort((a, b) => {
-        const timeA = new Date(a.fechaCreacion || 0).getTime();
-        const timeB = new Date(b.fechaCreacion || 0).getTime();
-        return timeB - timeA;
-      });
-    }
-
-    if (sort === 'top') {
-      return postsCopy.sort((a, b) => (b.score || 0) - (a.score || 0));
-    }
-
-    return postsCopy.sort((a, b) => {
-      const now = Date.now();
-      const timeA = new Date(a.fechaCreacion || now).getTime();
-      const timeB = new Date(b.fechaCreacion || now).getTime();
-
-      const hoursA = (now - timeA) / (1000 * 60 * 60);
-      const hoursB = (now - timeB) / (1000 * 60 * 60);
-
-      const scoreA = (a.score || 0) + 10 / (hoursA + 2);
-      const scoreB = (b.score || 0) + 10 / (hoursB + 2);
-
-      return scoreB - scoreA;
-    });
-  }
   updatePost(id: string, data: { titulo: string; contenido: string }): Observable<Post> {
     return this.http.put<Post>(`${this.apiUrl}/${id}`, data).pipe(
       tap(updatedPost => {

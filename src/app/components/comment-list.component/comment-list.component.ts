@@ -53,6 +53,21 @@ export class CommentListComponent implements OnInit {
     this.commentService.getCommentsByPost(this.postId()).subscribe();
   }
 
+  pagination() {
+    return this.commentService.paginationByPost()[this.postId()];
+  }
+
+  loadMore(): void {
+    const pagination = this.pagination();
+    if (!pagination?.hasMore || pagination.isLoading) return;
+
+    this.commentService.getCommentsByPost(
+      this.postId(),
+      pagination.currentPage + 1,
+      true
+    ).subscribe();
+  }
+
   submitMainComment(): void {
     const contenido = this.mainCommentForm.controls.contenido.value.trim();
     if (!contenido || this.mainCommentForm.invalid) return;
